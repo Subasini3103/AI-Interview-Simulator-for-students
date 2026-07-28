@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% block title %}Overview — InterviewPrep AI{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 28px; padding-bottom: 48px;">
+
+  <!-- Page header -->
+  <div class="d-flex align-items-center justify-content-between mb-5 flex-wrap gap-3">
+    <div>
+      <h1 class="page-title mb-1">Overview</h1>
+      <p style="font-size:13.5px; color: var(--text-muted); margin:0;">
+        {{ current_user.name }}&ensp;&middot;&ensp;
+        {% if current_user.college %}{{ current_user.college }}{% else %}No institution set{% endif %}
+      </p>
+    </div>
+    <a href="{{ url_for('interview.select_domain') }}" class="btn btn-coffee btn-sm">
+      <i class="bi bi-plus me-1"></i> New session
+    </a>
+  </div>
+
+  <!-- Stat row -->
+  <div class="row g-3 mb-5">
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-card-body">
+          <div class="stat-label">Sessions completed</div>
+          <div class="stat-value">{{ total_interviews }}</div>
+          <div class="stat-trend trend-flat">
+            <i class="bi bi-journal-text" style="font-size:11px;"></i> all time
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-card-body">
+          <div class="stat-label">Average score</div>
+          <div class="stat-value">{{ avg_score }}<span style="font-size:16px; font-weight:400; color:var(--text-muted);">%</span></div>
+          <div class="stat-trend trend-flat">
+            <i class="bi bi-bar-chart" style="font-size:11px;"></i> across all sessions
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-card-body">
+          <div class="stat-label">Best domain</div>
+          <div class="stat-value-sm" style="margin-top:6px;">{{ best_domain }}</div>
+          <div class="stat-trend trend-flat">
+            <i class="bi bi-trophy" style="font-size:11px;"></i> by average score
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-card-body">
+          <div class="stat-label">Performance trend</div>
+          <div class="stat-value-sm" style="margin-top:6px;">
+            {% if improvement_trend == 'up' %}
+              <span class="trend-up"><i class="bi bi-arrow-up-right"></i> Improving</span>
+            {% elif improvement_trend == 'down' %}
+              <span class="trend-down"><i class="bi bi-arrow-down-right"></i> Declining</span>
+            {% else %}
+              <span class="trend-flat">Steady</span>
+            {% endif %}
+          </div>
+          <div class="stat-trend trend-flat">
+            <i class="bi bi-activity" style="font-size:11px;"></i> last 3 sessions
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart + Recent -->
+  <div class="row g-4 mb-5">
+    <div class="col-lg-7">
+      <div class="card h-100" style="border-radius: var(--radius-md);">
+        <div class="card-header-row">
+          <span class="section-title">Score trend</span>
+          <span style="font-size:12px; color:var(--text-muted);">Last 10 sessions</span>
+        </div>
+        <div class="card-body-pad" style="padding-top: 16px;">
+          {% if chart_scores != '[]' %}
+          <div class="chart-wrap">
+            <canvas id="scoreChart" height="180"></canvas>
+          </div>
+          {% else %}
+          <div class="empty-state">
+            <div class="empty-state-icon"><i class="bi bi-bar-chart-line"></i></div>
+            <p class="empty-state-title">No data yet</p>
+            <p class="empty-state-text">Complete your first session to see performance trends.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card h-100" style="border-radius: var(--radius-md);">
+        <div class="card-header-row">
+          <span class="section-title">Recent sessions</span>
+          <a href="{{ url_for('dashboard.history') }}" class="link-app" style="font-size:13px;">View all</a>
+        </div>
+        {% if sessions %}
+          {% for s in sessions[:6] %}
+          <div class="session-row">
+            <span class="session-score-pill {% if s.percentage_score >= 70 %}pill-good{% elif s.percentage_score >= 40 %}pill-mid{% else %}pill-low{% endif %}">
+              {{ s.percentage_score }}%
+            </span>
+            <div class="flex-grow-1 min-w-0">
+              <div style="font-size:13.5px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                {{ s.domain.name }}
+              </div>
+              <div style="font-size:12px; color:var(--text-muted);">
+                {{ s.completed_at.strftime('%b %d, %Y') if s.completed_at }}
+              </div>
+            </div>
+            <a href="{{ url_for('evaluation.results', session_id=s.id) }}"
+               class="btn btn-outline-coffee btn-sm" style="white-space:nowrap;">
+              Review
+            </a>
+          </div>
+          {% endfor %}
+        {% else %}
+        <div class="empty-state">
+          <div class="empty-state-icon"><i class="bi bi-inbox"></i></div>
+          <p class="empty-state-title">No sessions yet</p>
+          <p class="empty-state-text">
+            <a href="{{ url_for('interview.select_domain') }}" class="link-app">Start your first session</a>
+          </p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Domain selection -->
+  <div class="mb-3 d-flex align-items-center justify-content-between">
+    <h2 class="section-title" style="margin:0;">Select a domain</h2>
+    <span style="font-size:12.5px; color:var(--text-muted);">7 sessions available</span>
+  </div>
+
+  <div class="domain-grid">
+    {% for domain in domains %}
+    <div class="domain-card">
+      <div class="domain-icon"><i class="bi {{ domain.icon }}"></i></div>
+      <div class="domain-name">{{ domain.name }}</div>
+      <span class="tag tag-{{ domain.difficulty.lower() }}" style="margin-bottom:8px; display:inline-block;">
+        {{ domain.difficulty }}
+      </span>
+      <p class="domain-desc">{{ domain.description }}</p>
+      <form method="POST" action="{{ url_for('interview.start', domain_id=domain.id) }}">
+        <button type="submit" class="btn btn-coffee btn-sm w-100">Start session</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+{% if chart_scores != '[]' %}
+Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+Chart.defaults.font.size = 12;
+
+const ctx = document.getElementById('scoreChart').getContext('2d');
+new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels: {{ chart_labels | safe }},
+    datasets: [{
+      label: 'Score',
+      data: {{ chart_scores | safe }},
+      borderColor: '#4A3728',
+      borderWidth: 1.5,
+      backgroundColor: 'rgba(74,55,40,0.05)',
+      pointBackgroundColor: '#4A3728',
+      pointBorderColor: '#4A3728',
+      pointRadius: 3,
+      pointHoverRadius: 5,
+      tension: 0.25,
+      fill: true,
+    }]
+  },
+  options: {
+    responsive: true,
+    animation: false,
+    scales: {
+      x: {
+        grid: { display: false },
+        ticks: { color: '#9A8A7A', maxRotation: 30 },
+        border: { color: '#E0D8CC' }
+      },
+      y: {
+        min: 0, max: 100,
+        grid: { color: '#F0EBE3', lineWidth: 1 },
+        ticks: { color: '#9A8A7A', callback: v => v + '%' },
+        border: { display: false }
+      }
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#2A2018',
+        titleColor: '#fff',
+        bodyColor: 'rgba(255,255,255,0.75)',
+        padding: 8,
+        callbacks: { label: c => ' ' + c.parsed.y + '%' }
+      }
+    }
+  }
+});
+{% endif %}
+</script>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Select Domain — InterviewPrep AI{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 28px; padding-bottom: 48px;">
+
+  <div class="mb-5">
+    <a href="{{ url_for('dashboard.home') }}" class="back-link mb-3 d-inline-flex">
+      <i class="bi bi-arrow-left" style="font-size:12px;"></i> Back to overview
+    </a>
+    <h1 class="page-title mb-1">Select a domain</h1>
+    <p style="font-size:13.5px; color:var(--text-muted); margin:0;">
+      Choose the area you want to be assessed on. Each session contains 7 randomised questions.
+    </p>
+  </div>
+
+  <div class="row g-3">
+    {% for domain in domains %}
+    <div class="col-12 col-sm-6 col-lg-4">
+      <div class="card h-100" style="border-radius: var(--radius-md); transition: border-color 0.15s;">
+        <div class="card-body" style="padding: 20px; display:flex; flex-direction:column;">
+
+          <div class="d-flex align-items-flex-start justify-content-between mb-3">
+            <div class="domain-icon" style="margin-bottom:0;">
+              <i class="bi {{ domain.icon }}"></i>
+            </div>
+            <span class="tag tag-{{ domain.difficulty.lower() }}">{{ domain.difficulty }}</span>
+          </div>
+
+          <h3 style="font-size:15px; font-weight:600; margin-bottom:6px;">{{ domain.name }}</h3>
+          <p style="font-size:13px; color:var(--text-secondary); line-height:1.5; flex:1; margin-bottom:16px;">
+            {{ domain.description }}
+          </p>
+
+          <div class="d-flex align-items-center justify-content-between">
+            <span style="font-size:12px; color:var(--text-muted);">
+              <i class="bi bi-list-ul me-1"></i>{{ domain.questions|length }} questions
+            </span>
+            <form method="POST" action="{{ url_for('interview.start', domain_id=domain.id) }}">
+              <button type="submit" class="btn btn-coffee btn-sm">Start session</button>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

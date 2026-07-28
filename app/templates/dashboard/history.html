@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Session History — InterviewPrep AI{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 28px; padding-bottom: 48px;">
+
+  <div class="mb-5">
+    <a href="{{ url_for('dashboard.home') }}" class="back-link mb-3 d-inline-flex">
+      <i class="bi bi-arrow-left" style="font-size:12px;"></i> Back to overview
+    </a>
+    <h1 class="page-title mb-1">Session history</h1>
+    <p style="font-size:13.5px; color:var(--text-muted); margin:0;">All completed interview sessions.</p>
+  </div>
+
+  {% if sessions.items %}
+  <div class="card" style="border-radius: var(--radius-md); overflow: hidden;">
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width:40px;">#</th>
+            <th>Domain</th>
+            <th>Date</th>
+            <th>Questions</th>
+            <th>Score</th>
+            <th>Grade</th>
+            <th>Duration</th>
+            <th style="width:80px;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in sessions.items %}
+          <tr>
+            <td class="td-muted">{{ loop.index + (sessions.page - 1) * sessions.per_page }}</td>
+            <td>
+              <div style="font-weight:500; font-size:13.5px;">{{ s.domain.name }}</div>
+              <div class="td-muted">{{ s.domain.difficulty }}</div>
+            </td>
+            <td>
+              <div style="font-size:13.5px;">{{ s.completed_at.strftime('%b %d, %Y') if s.completed_at else '—' }}</div>
+              <div class="td-muted">{{ s.completed_at.strftime('%H:%M') if s.completed_at else '' }}</div>
+            </td>
+            <td style="text-align:center; font-size:13.5px;">{{ s.num_questions }}</td>
+            <td>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <div style="width:60px;">
+                  <div class="score-bar-wrap">
+                    <div class="score-bar-fill {% if s.percentage_score >= 70 %}good{% elif s.percentage_score >= 40 %}mid{% else %}low{% endif %}"
+                         style="width:{{ s.percentage_score }}%;"></div>
+                  </div>
+                </div>
+                <span style="font-size:13px; font-weight:500; white-space:nowrap;">{{ s.percentage_score }}%</span>
+              </div>
+            </td>
+            <td>
+              {% if s.score %}
+                {% set g = s.score.grade %}
+                <span class="grade-tag {% if s.percentage_score >= 70 %}grade-high{% elif s.percentage_score >= 40 %}grade-mid{% else %}grade-low{% endif %}">
+                  {{ g }}
+                </span>
+              {% else %}—{% endif %}
+            </td>
+            <td class="td-muted">{{ s.duration_minutes }} min</td>
+            <td>
+              <a href="{{ url_for('evaluation.results', session_id=s.id) }}"
+                 class="btn btn-outline-coffee btn-sm">Review</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% if sessions.pages > 1 %}
+  <nav class="mt-4 d-flex justify-content-center">
+    <ul class="pagination mb-0">
+      {% if sessions.has_prev %}
+      <li class="page-item">
+        <a class="page-link" href="{{ url_for('dashboard.history', page=sessions.prev_num) }}">&#8249;</a>
+      </li>
+      {% endif %}
+      {% for p in sessions.iter_pages(left_edge=2, right_edge=2, left_current=2, right_current=2) %}
+        {% if p %}
+          <li class="page-item {% if p == sessions.page %}active{% endif %}">
+            <a class="page-link" href="{{ url_for('dashboard.history', page=p) }}">{{ p }}</a>
+          </li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+        {% endif %}
+      {% endfor %}
+      {% if sessions.has_next %}
+      <li class="page-item">
+        <a class="page-link" href="{{ url_for('dashboard.history', page=sessions.next_num) }}">&#8250;</a>
+      </li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+
+  {% else %}
+  <div class="card" style="border-radius: var(--radius-md);">
+    <div class="empty-state">
+      <div class="empty-state-icon"><i class="bi bi-journal-x"></i></div>
+      <p class="empty-state-title">No sessions recorded</p>
+      <p class="empty-state-text">Complete your first interview session to see history here.</p>
+      <a href="{{ url_for('interview.select_domain') }}" class="btn btn-coffee btn-sm">Start a session</a>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

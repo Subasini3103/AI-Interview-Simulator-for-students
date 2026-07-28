@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Sign In — InterviewPrep AI{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="container">
+    <div class="auth-box">
+
+      <div class="auth-logo">
+        <div class="auth-logo-mark"><i class="bi bi-person-lines-fill"></i></div>
+        <span class="auth-logo-text">InterviewPrep AI</span>
+      </div>
+
+      <h1 class="auth-heading">Sign in to your account</h1>
+      <p class="auth-subheading">Enter your credentials to continue.</p>
+
+      <div class="auth-card">
+        <form method="POST" action="{{ url_for('auth.login') }}" novalidate>
+          <div class="mb-3">
+            <label class="form-label" for="loginEmail">Email address</label>
+            <input type="email" id="loginEmail" name="email" class="form-control"
+                   value="{{ email or '' }}" placeholder="you@example.com"
+                   required autocomplete="email">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="loginPassword">Password</label>
+            <div class="input-group">
+              <input type="password" id="loginPassword" name="password" class="form-control"
+                     placeholder="Your password" required autocomplete="current-password">
+              <button class="btn btn-outline-secondary" type="button"
+                      onclick="toggleVis('loginPassword', this)"
+                      style="font-size:13px; padding: 0 10px; border-color: var(--border);">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center justify-content-between mb-4">
+            <div class="form-check mb-0">
+              <input class="form-check-input" type="checkbox" name="remember" id="rememberMe">
+              <label class="form-check-label" for="rememberMe" style="font-size:13px; color: var(--text-secondary);">
+                Keep me signed in
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-coffee w-100" style="padding: 9px;">
+            Sign in
+          </button>
+        </form>
+      </div>
+
+      <p class="auth-footer-text">
+        No account?
+        <a href="{{ url_for('auth.register') }}" class="link-app">Create one</a>
+      </p>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleVis(inputId, btn) {
+  const inp = document.getElementById(inputId);
+  const icon = btn.querySelector('i');
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    icon.className = 'bi bi-eye-slash';
+  } else {
+    inp.type = 'password';
+    icon.className = 'bi bi-eye';
+  }
+}
+</script>
+{% endblock %}

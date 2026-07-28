@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}Results — InterviewPrep AI{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 28px; padding-bottom: 48px;">
+
+  <!-- Header -->
+  <div class="mb-5">
+    <a href="{{ url_for('dashboard.home') }}" class="back-link mb-3 d-inline-flex">
+      <i class="bi bi-arrow-left" style="font-size:12px;"></i> Back to overview
+    </a>
+    <h1 class="page-title mb-1">Session results</h1>
+    <p style="font-size:13.5px; color:var(--text-muted); margin:0;">
+      {{ interview.domain.name }}&ensp;&middot;&ensp;
+      {{ interview.completed_at.strftime('%B %d, %Y  %H:%M') if interview.completed_at }}
+      &ensp;&middot;&ensp;{{ interview.num_questions }} questions&ensp;&middot;&ensp;{{ interview.duration_minutes }} min
+    </p>
+  </div>
+
+  {% if score_obj %}
+  <!-- Score summary -->
+  <div class="row g-4 mb-4">
+
+    <!-- Overall -->
+    <div class="col-md-3">
+      <div class="score-summary-card h-100" style="display:flex; flex-direction:column; justify-content:center;">
+        <div style="font-size:11.5px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:var(--text-muted); margin-bottom:10px;">
+          Overall score
+        </div>
+        <div class="score-big {% if score_obj.overall_percentage >= 70 %}good{% elif score_obj.overall_percentage >= 40 %}mid{% else %}low{% endif %}">
+          {{ score_obj.overall_percentage }}<span style="font-size:20px; font-weight:400; opacity:.6;">%</span>
+        </div>
+        <div class="grade-label">Grade: {{ score_obj.grade }}</div>
+        <hr style="border-color:var(--border); margin:16px 0;">
+        <div style="font-size:12.5px; color:var(--text-secondary);">
+          {{ responses|length }} questions &middot; {{ interview.duration_minutes }} min
+        </div>
+      </div>
+    </div>
+
+    <!-- Breakdown -->
+    <div class="col-md-9">
+      <div class="score-summary-card h-100">
+        <div style="font-size:11.5px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:var(--text-muted); margin-bottom:20px;">
+          Score breakdown
+        </div>
+
+        <div class="score-breakdown-row">
+          <div class="breakdown-label">
+            <span>Technical accuracy</span>
+            <span class="pct">{{ (score_obj.technical_avg * 10) | round(1) }}%</span>
+          </div>
+          <div class="score-bar-wrap">
+            <div class="score-bar-fill {% if score_obj.technical_avg * 10 >= 70 %}good{% elif score_obj.technical_avg * 10 >= 40 %}mid{% else %}low{% endif %}"
+                 style="width: {{ score_obj.technical_avg * 10 }}%;"></div>
+          </div>
+        </div>
+
+        <div class="score-breakdown-row">
+          <div class="breakdown-label">
+            <span>Clarity of communication</span>
+            <span class="pct">{{ (score_obj.clarity_avg * 10) | round(1) }}%</span>
+          </div>
+          <div class="score-bar-wrap">
+            <div class="score-bar-fill {% if score_obj.clarity_avg * 10 >= 70 %}good{% elif score_obj.clarity_avg * 10 >= 40 %}mid{% else %}low{% endif %}"
+                 style="width: {{ score_obj.clarity_avg * 10 }}%;"></div>
+          </div>
+        </div>
+
+        <div class="score-breakdown-row">
+          <div class="breakdown-label">
+            <span>Completeness</span>
+            <span class="pct">{{ (score_obj.completeness_avg * 10) | round(1) }}%</span>
+          </div>
+          <div class="score-bar-wrap">
+            <div class="score-bar-fill {% if score_obj.completeness_avg * 10 >= 70 %}good{% elif score_obj.completeness_avg * 10 >= 40 %}mid{% else %}low{% endif %}"
+                 style="width: {{ score_obj.completeness_avg * 10 }}%;"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback panels -->
+  <div class="row g-3 mb-5">
+    <div class="col-md-4">
+      <div class="feedback-section-card h-100">
+        <div class="feedback-section-header">
+          <i class="bi bi-check-circle" style="font-size:14px; color:var(--success);"></i> Strengths
+        </div>
+        <div class="feedback-section-body">
+          {% for s in strengths %}
+          <div class="feedback-item">
+            <span class="feedback-dot dot-success"></span>
+            <span>{{ s }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="feedback-section-card h-100">
+        <div class="feedback-section-header">
+          <i class="bi bi-exclamation-circle" style="font-size:14px; color:var(--warning);"></i> Areas to improve
+        </div>
+        <div class="feedback-section-body">
+          {% for w in weaknesses %}
+          <div class="feedback-item">
+            <span class="feedback-dot dot-warning"></span>
+            <span>{{ w }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="feedback-section-card h-100">
+        <div class="feedback-section-header">
+          <i class="bi bi-lightbulb" style="font-size:14px; color:var(--accent);"></i> Recommendations
+        </div>
+        <div class="feedback-section-body">
+          {% for sg in suggestions %}
+          <div class="feedback-item">
+            <span class="feedback-dot dot-neutral"></span>
+            <span>{{ sg }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Per-question review -->
+  <div class="mb-3 d-flex align-items-center justify-content-between">
+    <h2 class="section-title" style="margin:0;">Question review</h2>
+    <span style="font-size:12.5px; color:var(--text-muted);">{{ responses|length }} questions</span>
+  </div>
+
+  {% for r in responses %}
+  <div class="response-review mb-2">
+    <div class="response-review-header">
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span style="font-size:12px; font-weight:500; color:var(--text-muted);">Q{{ loop.index }}</span>
+        <span class="tag tag-neutral">{{ r.question.category }}</span>
+        <span class="tag tag-{{ r.question.difficulty.lower() }}">{{ r.question.difficulty }}</span>
+      </div>
+      <span class="response-score-badge {% if r.raw_score >= 7 %}pill-good{% elif r.raw_score >= 4 %}pill-mid{% else %}pill-low{% endif %}">
+        {{ r.raw_score }}/10
+      </span>
+    </div>
+    <div class="response-review-body">
+      <p class="response-q-text">{{ r.question.text }}</p>
+      <div class="answer-display">{{ r.answer_text }}</div>
+      {% if r.feedback %}
+      <div class="feedback-inline">{{ r.feedback }}</div>
+      {% endif %}
+      {% set matched = r.get_matched_keywords() %}
+      {% if matched %}
+      <div>
+        <span class="kw-label" style="margin-top:0; display:inline;">Keywords matched: </span>
+        {% for kw in matched %}
+        <span class="kw-chip">{{ kw }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+
+  <!-- Actions -->
+  <div class="d-flex gap-3 mt-5 flex-wrap">
+    <a href="{{ url_for('interview.select_domain') }}" class="btn btn-coffee">
+      Start another session
+    </a>
+    <a href="{{ url_for('dashboard.home') }}" class="btn btn-outline-coffee">
+      Back to overview
+    </a>
+  </div>
+
+</div>
+{% endblock %}

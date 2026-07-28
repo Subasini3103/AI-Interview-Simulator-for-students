@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}InterviewPrep AI{% endblock %}</title>
+
+  <!-- Inter font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar app-navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="{{ url_for('main.index') }}">
+      <span class="brand-icon"><i class="bi bi-person-lines-fill"></i></span>
+      <span class="brand-name">InterviewPrep AI</span>
+    </a>
+
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav ms-auto align-items-lg-stretch">
+        {% if current_user.is_authenticated %}
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'dashboard.home' %}active{% endif %}"
+             href="{{ url_for('dashboard.home') }}">
+            <i class="bi bi-grid-1x2"></i> Overview
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if 'interview' in (request.endpoint or '') %}active{% endif %}"
+             href="{{ url_for('interview.select_domain') }}">
+            <i class="bi bi-play-circle"></i> New Session
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'dashboard.history' %}active{% endif %}"
+             href="{{ url_for('dashboard.history') }}">
+            <i class="bi bi-clock-history"></i> History
+          </a>
+        </li>
+        <li class="nav-item dropdown ms-lg-1">
+          <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">
+            <span class="nav-avatar">{{ current_user.name[0].upper() }}</span>
+            <span>{{ current_user.name.split()[0] }}</span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end mt-1">
+            <li>
+              <a class="dropdown-item" href="{{ url_for('dashboard.profile') }}">
+                <i class="bi bi-person me-2 text-muted" style="font-size:13px;"></i>Account
+              </a>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <a class="dropdown-item" href="{{ url_for('auth.logout') }}" style="color: var(--warning);">
+                <i class="bi bi-box-arrow-right me-2" style="font-size:13px;"></i>Sign out
+              </a>
+            </li>
+          </ul>
+        </li>
+        {% else %}
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('auth.login') }}">Sign in</a>
+        </li>
+        <li class="nav-item ms-lg-1 d-flex align-items-center">
+          <a class="btn btn-coffee btn-sm" href="{{ url_for('auth.register') }}">Create account</a>
+        </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Alerts -->
+<div class="container" style="margin-top: 12px;">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" style="font-size:11px;"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+</div>
+
+<main class="main-content">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="app-footer">
+  <div class="container">
+    <p>InterviewPrep AI &mdash; Assessment platform for students.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

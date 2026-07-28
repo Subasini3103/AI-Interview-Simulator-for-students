@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Create Account — InterviewPrep AI{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="container">
+    <div class="auth-box auth-box-wide">
+
+      <div class="auth-logo">
+        <div class="auth-logo-mark"><i class="bi bi-person-lines-fill"></i></div>
+        <span class="auth-logo-text">InterviewPrep AI</span>
+      </div>
+
+      <h1 class="auth-heading">Create your account</h1>
+      <p class="auth-subheading">Start tracking your interview performance today.</p>
+
+      <div class="auth-card">
+        <form method="POST" action="{{ url_for('auth.register') }}" novalidate>
+          <div class="row g-3">
+
+            <div class="col-12">
+              <label class="form-label" for="regName">Full name <span style="color:var(--warning);">*</span></label>
+              <input type="text" id="regName" name="name" class="form-control"
+                     placeholder="Jane Doe" value="{{ name or '' }}" required>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label" for="regEmail">Email address <span style="color:var(--warning);">*</span></label>
+              <input type="email" id="regEmail" name="email" class="form-control"
+                     placeholder="you@example.com" value="{{ email or '' }}" required>
+            </div>
+
+            <div class="col-12 col-sm-6">
+              <label class="form-label" for="regPw1">Password <span style="color:var(--warning);">*</span></label>
+              <div class="input-group">
+                <input type="password" id="regPw1" name="password" class="form-control"
+                       placeholder="Min. 6 characters" required>
+                <button class="btn btn-outline-secondary" type="button"
+                        onclick="toggleVis('regPw1', this)"
+                        style="font-size:13px; padding: 0 10px; border-color: var(--border);">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="col-12 col-sm-6">
+              <label class="form-label" for="regPw2">Confirm password <span style="color:var(--warning);">*</span></label>
+              <div class="input-group">
+                <input type="password" id="regPw2" name="confirm_password" class="form-control"
+                       placeholder="Repeat password" required>
+                <button class="btn btn-outline-secondary" type="button"
+                        onclick="toggleVis('regPw2', this)"
+                        style="font-size:13px; padding: 0 10px; border-color: var(--border);">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="col-12 col-sm-6">
+              <label class="form-label" for="regCollege">Institution</label>
+              <input type="text" id="regCollege" name="college" class="form-control"
+                     placeholder="University / College" value="{{ college or '' }}">
+            </div>
+
+            <div class="col-12 col-sm-6">
+              <label class="form-label" for="regDept">Department</label>
+              <input type="text" id="regDept" name="department" class="form-control"
+                     placeholder="e.g. Computer Science" value="{{ department or '' }}">
+            </div>
+
+            <div class="col-12 pt-1">
+              <button type="submit" class="btn btn-coffee w-100" style="padding: 9px;">
+                Create account
+              </button>
+            </div>
+
+          </div>
+        </form>
+      </div>
+
+      <p class="auth-footer-text">
+        Already have an account?
+        <a href="{{ url_for('auth.login') }}" class="link-app">Sign in</a>
+      </p>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleVis(inputId, btn) {
+  const inp = document.getElementById(inputId);
+  const icon = btn.querySelector('i');
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    icon.className = 'bi bi-eye-slash';
+  } else {
+    inp.type = 'password';
+    icon.className = 'bi bi-eye';
+  }
+}
+</script>
+{% endblock %}

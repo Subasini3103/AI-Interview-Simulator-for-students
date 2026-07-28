@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Account — InterviewPrep AI{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 28px; padding-bottom: 48px;">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+
+      <div class="mb-5">
+        <a href="{{ url_for('dashboard.home') }}" class="back-link mb-3 d-inline-flex">
+          <i class="bi bi-arrow-left" style="font-size:12px;"></i> Back to overview
+        </a>
+        <h1 class="page-title mb-1">Account</h1>
+        <p style="font-size:13.5px; color:var(--text-muted); margin:0;">Manage your profile information.</p>
+      </div>
+
+      <!-- Identity row -->
+      <div class="d-flex align-items-center gap-3 mb-5"
+           style="padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);">
+        <div class="profile-initial">{{ current_user.name[0].upper() }}</div>
+        <div>
+          <div style="font-size:15px; font-weight:600; color:var(--text-primary);">{{ current_user.name }}</div>
+          <div style="font-size:13px; color:var(--text-muted);">{{ current_user.email }}</div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">
+            Member since {{ current_user.created_at.strftime('%B %Y') }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit form -->
+      <div class="card" style="border-radius: var(--radius-md);">
+        <div class="card-header-row">
+          <span class="section-title">Edit details</span>
+        </div>
+        <div class="card-body-pad">
+          <form method="POST" action="{{ url_for('dashboard.profile') }}">
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label" for="profName">Full name</label>
+                <input type="text" id="profName" name="name" class="form-control"
+                       value="{{ current_user.name }}" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Email address</label>
+                <input type="email" class="form-control" value="{{ current_user.email }}" disabled>
+                <div class="form-text">Email address cannot be changed.</div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <label class="form-label" for="profCollege">Institution</label>
+                <input type="text" id="profCollege" name="college" class="form-control"
+                       value="{{ current_user.college or '' }}" placeholder="University / College">
+              </div>
+              <div class="col-12 col-sm-6">
+                <label class="form-label" for="profDept">Department</label>
+                <input type="text" id="profDept" name="department" class="form-control"
+                       value="{{ current_user.department or '' }}" placeholder="e.g. Computer Science">
+              </div>
+              <div class="col-12 pt-1">
+                <button type="submit" class="btn btn-coffee" style="min-width:120px;">
+                  Save changes
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
